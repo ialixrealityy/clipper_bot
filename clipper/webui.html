@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipper</title>
+<style>
+:root{--bg:#0e0f13;--card:#171921;--line:#272a36;--tx:#eceef4;--mute:#8b90a3;--acc:#ffd400;--ok:#3ddc97;--err:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+h1{margin:0;font-size:22px;letter-spacing:.3px}h1 b{color:var(--acc)}
+header span{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:240px;background:#0f1117;border:1px solid var(--line);color:var(--tx);padding:12px 14px;border-radius:10px;font-size:15px}
+input[type=text]:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+button{background:var(--acc);color:#111;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:default}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);font-weight:600}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:var(--mute);font-size:13.5px;align-items:center}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+select,.opts input[type=number]{background:#0f1117;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13.5px}
+.opts input[type=number]{width:62px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.step{flex:1;min-width:110px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);color:var(--mute);font-size:12.5px;display:flex;gap:7px;align-items:center}
+.step i{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.step.on{color:var(--tx);border-color:var(--acc)}.step.on i{background:var(--acc);animation:p 1s infinite}
+.step.ok{color:var(--tx)}.step.ok i{background:var(--ok)}
+@keyframes p{50%{opacity:.35}}
+.bar{height:8px;border-radius:6px;background:#0f1117;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--acc);transition:width .5s}
+.bar.ok div{background:var(--ok)}.bar.err div{background:var(--err)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:13px;margin-top:8px}
+.meta .msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+pre{background:#0b0c10;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto;font-size:12px;color:#aab;white-space:pre-wrap;margin:12px 0 0}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:10px}
+.err-box{color:var(--err);margin-top:10px;font-size:13.5px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.hd h2{margin:0;font-size:17px}.hd small{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.clip{background:#12141b;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.clip video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:contain}
+.clip .b{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.rank{background:var(--acc);color:#111;font-weight:800;border-radius:7px;padding:1px 8px;font-size:13px}
+.tags{color:var(--mute);font-size:12.5px}
+.txt{font-size:13px;color:#c8ccda;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.txt.open{-webkit-line-clamp:unset}
+.acts{display:flex;gap:8px;margin-top:auto}
+.acts a{flex:1;text-align:center;text-decoration:none;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 4px;font-size:13px;font-weight:600}
+.acts a.p{background:var(--acc);color:#111;border-color:var(--acc)}
+.empty{color:var(--mute);text-align:center;padding:26px 0}
+.hist{display:flex;gap:8px;align-items:center}
+.hidden{display:none}
+.sec{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sec h3{margin:0 0 6px;font-size:15px}.sec p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.sec .btns{display:flex;gap:8px;flex-wrap:wrap}
+.sec .btns a,.sec .btns button{font-size:13.5px;padding:8px 14px}
+.sec a.btn{text-decoration:none;color:var(--tx);border:1px solid var(--line);border-radius:10px;font-weight:600}
+.sec a.btn.p{background:var(--acc);color:#111;border-color:var(--acc)}
+textarea{width:100%;min-height:130px;background:#0f1117;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.ctitle{font-weight:700;font-size:14px}
+.ok-msg{color:var(--ok);font-size:13px}
+.w-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px 22px;margin-top:12px}
+.w-row{display:flex;flex-direction:column;gap:4px}
+.w-row .t{display:flex;justify-content:space-between;font-size:13.5px}
+.w-row .t b{color:var(--acc);font-variant-numeric:tabular-nums}
+.w-row small{color:var(--mute);font-size:12px}
+.w-row input[type=range]{width:100%;accent-color:var(--acc)}
+.w-row.off .t span{color:var(--mute);text-decoration:line-through}
+.w-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:var(--mute);font-size:12.5px;flex-wrap:wrap}
+.w-foot button{padding:6px 12px;font-size:13px}
+.why{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Clip<b>per</b></h1><span>VOD largo → clips verticales con subtítulos</span><span style="margin-left:auto">v__VERSION__</span></header>
+
+  <div class="card">
+    <div class="row">
+      <input id="url" type="text" placeholder="Pega la URL del VOD (YouTube / Twitch / Kick) o la ruta de un vídeo" autofocus>
+      <button id="go">Buscar clips</button>
+      <button id="gotx" class="ghost" title="Transcribe el vídeo entero para leerlo o pasárselo a un LLM">Solo transcribir</button>
+      <button id="stop" class="ghost hidden">Cancelar</button>
+    </div>
+    <div class="opts">
+      <label>Clips <input id="topk" type="number" min="1" max="30" value="5"></label>
+      <label>Sensibilidad
+        <select id="sens"><option value="normal">Normal</option><option value="high">Más clips</option><option value="max">Muchos clips</option></select></label>
+      <label>Formato
+        <select id="layout"><option value="blur">Fondo desenfocado</option><option value="crop">Recorte central</option></select></label>
+      <label>Idioma
+        <select id="lang"><option value="">Auto</option><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option></select></label>
+      <label><input id="tr" type="checkbox" checked> Transcribir</label>
+      <label><input id="vt" type="checkbox" checked> Vertical</label>
+      <label><input id="sb" type="checkbox" checked> Subtítulos</label>
+    </div>
+    <details id="wpanel"><summary>Pesos del algoritmo</summary>
+      <div class="w-grid" id="wgrid"></div>
+      <div class="w-foot"><span id="wsum">0 = ignorar la señal. Cuenta la proporción entre pesos, no el valor absoluto.</span>
+        <button class="ghost" id="wreset">Restablecer</button></div>
+    </details>
+  </div>
+
+  <div id="prog" class="card hidden">
+    <div class="hd"><h2 id="ptitle">—</h2><small id="pstate"></small></div>
+    <div class="steps" id="steps"></div>
+    <div class="bar" id="bar"><div></div></div>
+    <div class="meta"><span class="msg" id="msg"></span><span id="el"></span></div>
+    <div id="err" class="err-box hidden"></div>
+    <details><summary>Ver registro</summary><pre id="log"></pre></details>
+  </div>
+
+  <div id="res" class="card hidden">
+    <div class="hd">
+      <div><h2 id="rtitle"></h2><small id="rsub"></small></div>
+      <a id="rep" class="hidden" target="_blank"><button class="ghost">Informe completo</button></a>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div class="sec">
+      <h3>Transcripción completa</h3>
+      <div id="txbox"></div>
+    </div>
+    <div class="sec">
+      <h3>Importar clips</h3>
+      <p>Pega dónde quieres los clips, uno por línea: <code>00:12:31 - 00:13:05 | título</code>. Sirve la respuesta
+        de un LLM tal cual (se ignoran las líneas sin tiempos; también acepta JSON). Los clips que crees así
+        sustituyen a los detectados; se ajustan al comienzo y fin de frase si "Transcribir" está marcado.</p>
+      <textarea id="mclips" placeholder="00:12:31 - 00:13:05 | Se le escapa la policía por un pelo&#10;00:20:00 - 00:20:40 | Explosión inesperada"></textarea>
+      <div class="btns" style="margin-top:10px"><button id="mgo">Crear estos clips</button>
+        <span id="mmsg" class="err-box" style="margin:0;align-self:center"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>Vídeos anteriores</h2></div>
+    <div id="hist" class="empty">Aún no hay nada.</div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let lastState='idle',shown=null,busy=false;
+const WINFO={
+  audio_energy:['Volumen alto','Momentos más fuertes que el resto del VOD'],
+  audio_burst:['Subida brusca','Saltos de audio respecto a los segundos anteriores'],
+  chat_rate:['Pico de chat','Mensajes por segundo (Twitch / replay de YouTube)'],
+  heatmap:['Lo más repetido (YouTube)','Lo que la gente vuelve a ver; solo en vídeos con suficientes vistas']};
+let W={},WDEF={},wTimer=null;
+function renderW(){
+  $('wgrid').innerHTML=Object.keys(WINFO).map(k=>`<div class="w-row ${W[k]>0?'':'off'}" id="wr_${k}">
+    <div class="t"><span>${WINFO[k][0]}</span><b id="wv_${k}">${(+W[k]).toFixed(1)}</b></div>
+    <input type="range" min="0" max="5" step="0.1" value="${W[k]}" data-k="${k}">
+    <small>${WINFO[k][1]}</small></div>`).join('');
+  document.querySelectorAll('#wgrid input').forEach(i=>i.oninput=()=>{
+    const k=i.dataset.k;W[k]=+i.value;$('wv_'+k).textContent=W[k].toFixed(1);
+    $('wr_'+k).classList.toggle('off',!(W[k]>0));summaryW();
+    clearTimeout(wTimer);wTimer=setTimeout(()=>api('/api/settings',{weights:W}),400)});
+  summaryW();
+}
+function summaryW(){
+  const tot=Object.values(W).reduce((a,b)=>a+b,0);
+  $('wsum').textContent=tot>0?'Reparto: '+Object.keys(WINFO).filter(k=>W[k]>0).map(k=>WINFO[k][0]+' '+Math.round(W[k]/tot*100)+'%').join(' · ')
+    +'. Si el vídeo no tiene una señal, se reparte entre las demás.':'Pon al menos un peso por encima de 0.';
+}
+$('wreset').onclick=()=>{W={...WDEF};renderW();api('/api/settings',{weights:W})};
+api('/api/settings').then(r=>{W=r.weights;WDEF=r.defaults;renderW()});
+
+
+async function api(p,body){
+  const r=await fetch(p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  return r.json();
+}
+$('go').onclick=()=>startJob({...baseOpts(),mode:'clips',url:$('url').value});
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+function baseOpts(){return {top_k:+$('topk').value,sensitivity:$('sens').value,layout:$('layout').value,lang:$('lang').value,
+  transcribe:$('tr').checked,vertical:$('vt').checked,subtitles:$('sb').checked,weights:W}}
+async function startJob(o){
+  const r=await api('/api/start',o);
+  if(r.error){alert(r.error);return false}
+  shown=null;$('res').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});poll();return true;
+}
+$('gotx').onclick=()=>startJob({...baseOpts(),mode:'transcript',url:$('url').value});
+$('mgo').onclick=async()=>{
+  $('mmsg').textContent='';
+  const r=await api('/api/start',{...baseOpts(),mode:'manual',vid:shown,clips:$('mclips').value});
+  if(r.error){$('mmsg').textContent=r.error;return}
+  shown=null;$('res').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});poll();
+};
+function dlText(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+let CLIPS=[];
+async function copyLLM(url,btn){
+  const t=await (await fetch(url)).text();
+  try{await navigator.clipboard.writeText(t);btn.textContent='Copiado ✓'}catch(e){dlText('transcripcion_para_llm.txt',t)}
+  setTimeout(()=>btn.textContent='Copiar para LLM',2500);
+}
+$('stop').onclick=()=>api('/api/cancel',{});
+
+function renderJob(j){
+  const run=j.state==='running';
+  $('go').disabled=run;$('gotx').disabled=run;$('mgo').disabled=run;$('stop').classList.toggle('hidden',!run);
+  $('prog').classList.toggle('hidden',j.state==='idle');
+  if(j.state==='idle')return;
+  $('ptitle').textContent=j.title||j.url;
+  $('pstate').textContent={running:'En marcha',done:'Terminado',error:'Error',cancelled:'Cancelado'}[j.state];
+  $('steps').innerHTML=j.stages.map(s=>{
+    const c=j.done.includes(s.id)?'ok':(j.stage===s.id&&run?'on':'');
+    return `<div class="step ${c}"><i></i>${esc(s.label)}</div>`}).join('');
+  const bar=$('bar');bar.className='bar '+(j.state==='done'?'ok':j.state==='error'?'err':'');
+  bar.firstElementChild.style.width=Math.round(j.frac*100)+'%';
+  $('msg').textContent=j.state==='error'?'Falló':j.state==='done'?'Listo':j.message;
+  $('el').textContent=Math.round(j.frac*100)+'% · '+fmt(j.elapsed);
+  const e=$('err');
+  if(j.state==='error'){e.classList.remove('hidden');e.textContent=j.log.slice(-4).join('\n')}else e.classList.add('hidden');
+  const l=$('log'),atEnd=l.scrollTop+l.clientHeight>=l.scrollHeight-8;
+  l.textContent=j.log.join('\n');if(atEnd)l.scrollTop=l.scrollHeight;
+}
+
+async function showResults(id){
+  const r=await api('/api/results?id='+encodeURIComponent(id));
+  if(r.error)return;
+  shown=id;
+  $('res').classList.remove('hidden');
+  $('rtitle').textContent=r.title;
+  const HM={ok:'heatmap de YouTube usado',none:'este vídeo no tiene heatmap',unsupported:'sin heatmap (no es YouTube)',failed:'no se pudo leer el heatmap'};
+  $('rsub').textContent=!r.searched?'Aún no se han buscado clips':r.manual?`${r.clips.length} clips importados`:
+    `${r.clips.length} clips de ${r.candidates} candidatos`+(r.heatmap&&HM[r.heatmap]?' · '+HM[r.heatmap]:'');
+  const safe=r.title.replace(/[\\/:*?"<>|]+/g,'_').slice(0,80);
+  $('txbox').innerHTML=r.transcript?`<p>Texto con marcas [HH:MM:SS]. La versión "para LLM" lleva delante las instrucciones
+      y el formato de respuesta: pégala en ChatGPT/Claude/Gemini y luego pega su respuesta abajo en "Importar clips".</p>
+    <div class="btns"><a class="btn p" href="${r.transcript_llm}" download="${esc(safe)}_para_llm.txt">Descargar para LLM</a>
+      <button class="ghost" onclick="copyLLM('${r.transcript_llm}',this)">Copiar para LLM</button>
+      <a class="btn" href="${r.transcript}" download="${esc(safe)}_transcripcion.txt">Descargar texto</a>
+      <a class="btn" href="${r.transcript}" target="_blank">Ver</a></div>`
+    :`<p>${r.transcript_partial?'Transcripción a medias ('+esc(r.transcript_partial)+'): puedes continuarla. ':''}Transcribe el vídeo entero
+      con Whisper (en CPU tarda bastante en vídeos largos; se puede cancelar y continuar).</p>
+    <div class="btns"><button class="ghost" onclick="startJob({...baseOpts(),mode:'transcript',url:${esc(JSON.stringify(r.src||''))}})">
+      ${r.transcript_partial?'Continuar transcripción':'Transcribir vídeo completo'}</button></div>`;
+  $('mclips').value=r.manual_text||'';$('mmsg').textContent='';
+  CLIPS=r.clips;
+  const rep=$('rep');rep.classList.toggle('hidden',!r.report);rep.href='/files/'+encodeURIComponent(id)+'/report.html';
+  $('grid').innerHTML=r.clips.length?r.clips.map(c=>{
+    const v=c.vertical||c.clip;
+    return `<div class="clip">
+      ${v?`<video controls preload="metadata" src="${v}"></video>`:'<div class="empty">Sin vídeo</div>'}
+      <div class="b"><div class="top"><span class="rank">#${c.id}</span>
+        <span class="tags">${c.start} → ${c.end} · ${c.dur}s${c.score!=null?' · '+c.score:''}</span></div>
+      ${c.title?`<div class="ctitle">${esc(c.title)}</div>`:''}
+      ${c.reason&&!c.title?`<div class="why">Por qué: ${esc(c.reason)}</div>`:''}
+      ${c.text?`<div class="txt" onclick="this.classList.toggle('open')" title="Clic para ver todo">${esc(c.text)}</div>`:''}
+      <div class="acts">${c.vertical?`<a class="p" href="${c.vertical}?dl=1">Descargar</a>`:''}${c.clip?`<a href="${c.clip}?dl=1">Original</a>`:''}${c.text?`<a href="#" onclick="dlClipText(${c.id});return false">Texto</a>`:''}</div>
+      </div></div>`}).join(''):r.searched?'<div class="empty" style="grid-column:1/-1">Ningún candidato superó el umbral. Prueba "Más clips" en Sensibilidad.</div>':'';
+  $('res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function dlClipText(id){
+  const c=CLIPS.find(x=>x.id===id);if(!c)return;
+  dlText(`clip_${String(id).padStart(2,'0')}.txt`,(c.title?c.title+'\n':'')+`${c.start} -> ${c.end}\n\n${c.text}\n`);
+}
+async function loadHist(){
+  const v=await api('/api/videos');
+  $('hist').className=v.length?'':'empty';
+  $('hist').innerHTML=v.length?v.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+    <div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw">${esc(x.title)}</div>
+    <small style="color:var(--mute)">${esc(x.platform)} · ${x.vertical||x.clips} clips</small></div>
+    <button class="ghost" onclick="showResults('${esc(x.id)}')">Ver</button></div>`).join(''):'Aún no hay nada.';
+}
+
+async function poll(){
+  if(busy)return;busy=true;
+  try{
+    const j=await api('/api/job');renderJob(j);
+    if(lastState==='running'&&j.state!=='running'){loadHist();if(j.vid&&j.state==='done')showResults(j.vid)}
+    if(j.state==='done'&&j.vid&&shown===null&&lastState==='idle')showResults(j.vid);
+    lastState=j.state;
+  }catch(e){}
+  busy=false;
+}
+setInterval(poll,1000);poll();loadHist();
+</script>
+</body>
+</html>

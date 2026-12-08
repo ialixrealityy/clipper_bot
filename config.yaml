@@ -1,0 +1,46 @@
+# Todo lo que quites de este archivo usa el valor por defecto (ver clipper/config.py).
+
+download:
+  cookies_from_browser: null   # "chrome" o "firefox" si Kick/YouTube piden sesión
+  download_chat: true          # Twitch y replay de YouTube; Kick no soportado
+  concurrent_fragments: 4
+
+signals:
+  hop_seconds: 1.0
+  burst_baseline_seconds: 60
+  chat_smooth_seconds: 5
+  chat_delay_seconds: 6        # el chat reacciona con retraso al evento
+
+candidates:
+  weights:                     # cuánto pesa cada señal (0 = ignorarla)
+    audio_energy: 1.0          # volumen alto respecto al resto del VOD
+    audio_burst: 1.0           # subida brusca respecto a su entorno inmediato
+    chat_rate: 1.0             # pico de mensajes por segundo
+    heatmap: 1.5               # "lo más repetido" de YouTube (solo si el vídeo lo tiene)
+  min_score: 1.5               # sube para menos candidatos, baja para más
+  pre_seconds: 20              # contexto antes del pico
+  post_seconds: 15             # y después
+  min_peak_distance_seconds: 45
+  max_candidates: 30
+
+transcribe:
+  model: small                 # tiny/base/small/medium; "small" es buen punto de partida en CPU
+  compute_type: int8
+  language: null               # pon "es" o "en" si lo sabes: más rápido y más preciso
+  initial_prompt: auto         # puntuación automática según idioma (clips que acaban en fin de frase)
+  margin_seconds: 8            # audio extra tras la ventana para poder acabar la frase
+
+refine:
+  enabled: true                # ajusta inicio/fin del clip a límites de frase
+
+vertical:
+  enabled: true
+  layout: blur                 # blur | crop | stack (stack necesita facecam)
+  # facecam: {x: 0.75, y: 0.0, w: 0.25, h: 0.28}   # fracciones del fotograma, solo para stack
+  subtitles:
+    enabled: true
+    highlight: FFD400          # color (RGB) de la palabra que se está diciendo
+
+cut:
+  top_k: 10
+  height: 720                  # calidad al bajar el fragmento (solo URLs)

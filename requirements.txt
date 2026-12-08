@@ -1,0 +1,6 @@
+yt-dlp
+faster-whisper
+chat-downloader
+numpy
+scipy
+pyyaml
